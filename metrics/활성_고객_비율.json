@@ -12,7 +12,7 @@
     "exclusion": "없음 (월말 유지 고객만 보므로 그 달 해지 고객은 저절로 빠진다)",
     "min_sample": { "value": 1000, "reason": "요금제별로 나눌 때 몇십 명 차이로 비율이 흔들리지 않게" }
   },
-  "sql": "WITH d AS (SELECT customer_id FROM customers WHERE signup_date <= DATE '{month_end}' AND (churn_date IS NULL OR churn_date > DATE '{month_end}')) SELECT COUNT(u.customer_id) FILTER (WHERE u.app_login_count >= 10) AS numerator, COUNT(*) AS denominator FROM d LEFT JOIN usage_monthly u ON u.customer_id = d.customer_id AND u.year_month = '{month}'",
+  "sql": "WITH d AS (SELECT customer_id FROM customers WHERE signup_date <= DATE '{month_end}' AND (churn_date IS NULL OR churn_date > DATE '{month_end}')) SELECT COUNT(u.customer_id) FILTER (WHERE u.app_login_count >= 8) AS numerator, COUNT(*) AS denominator FROM d LEFT JOIN usage_monthly u ON u.customer_id = d.customer_id AND u.year_month = '{month}'",
   "sources": ["customers.signup_date", "customers.churn_date", "usage_monthly.year_month", "usage_monthly.app_login_count"],
   "rejected": [
     {
