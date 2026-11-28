@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상담 만족도 ERD</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --card:#f6f8fa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --card:#151b23; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; line-height:1.6; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: .92rem; }
+  .diagram { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; overflow-x: auto; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
+  .note { color: var(--muted); font-size: .88rem; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>상담 만족도 ERD</h1>
+  <p class="sub">키 컬럼과 상담 만족도에 쓰는 컬럼만 표시. 선은 실제 값이 이어지는지 데이터로 확인한 관계만 그림 (확인일 2026-11-28).</p>
+
+  <div class="diagram">
+<pre class="mermaid">
+erDiagram
+    customers ||--o{ support_tickets : "문의함"
+    agents ||--|{ support_tickets : "응대함"
+    support_tickets ||--o| csat_survey : "설문 받음"
+    customers ||--o{ csat_survey : "응답함"
+
+    customers {
+        VARCHAR customer_id PK
+    }
+    agents {
+        VARCHAR agent_id PK
+    }
+    support_tickets {
+        VARCHAR ticket_id PK
+        VARCHAR customer_id FK
+        VARCHAR agent_id FK
+    }
+    csat_survey {
+        VARCHAR survey_id PK
+        VARCHAR ticket_id FK "UNIQUE"
+        VARCHAR customer_id FK
+        INTEGER csat "만족도 1~5"
+    }
+</pre>
+  </div>
+
+  <h2>테이블마다 한 행의 뜻</h2>
+  <table>
+    <thead><tr><th>테이블</th><th>한 행 =</th><th>행 수</th></tr></thead>
+    <tbody>
+      <tr><td><code>csat_survey</code></td><td>상담 만족도 설문 응답 1건. 문의 1건에 설문은 많아야 1건이고, <code>csat</code>는 1~5점 정수이며 빈 값이 없다.</td><td>9,687</td></tr>
+      <tr><td><code>support_tickets</code></td><td>고객 문의 1건. 상담원 1명이 응대한다.</td><td>32,789</td></tr>
+      <tr><td><code>agents</code></td><td>상담원 1명</td><td>120</td></tr>
+      <tr><td><code>customers</code></td><td>고객 1명</td><td>50,000</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">
+    <code>csat_survey.customer_id</code>는 연결된 문의의 <code>customer_id</code>와 9,687건 모두 같다. 그래서 csat_survey → customers 선은 csat_survey → support_tickets → customers 경로와 같은 고객을 가리킨다.<br>
+    metrics/ 폴더에는 상담 만족도 정의서가 아직 없다. 만족도 컬럼으로는 <code>csat</code>만 넣었다. <code>nps</code>와 <code>agents.job_satisfaction</code>(상담원 직무 만족도)은 넣지 않았다.
+  </p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'
+  });
+</script>
+</body>
+</html>
